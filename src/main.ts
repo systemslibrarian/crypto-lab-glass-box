@@ -54,6 +54,8 @@ import {
   type VerdictTone,
 } from './ui/dom.js';
 import { drawCurves, drawFocusHeatmap, drawPeaksPerGuess, drawTraceHeatmap } from './ui/plots.js';
+import { mountGlassBoxChallenge } from './student-challenge.js';
+import { readingSectionMarkup } from './reading.js';
 
 // ── the worker client ───────────────────────────────────────────────────────
 
@@ -270,7 +272,11 @@ function hero(): HTMLElement {
   ]);
 }
 
-app.append(hero(), main);
+const challengeCallout = el('aside', { class: 'challenge-callout', 'aria-label': 'Challenge entry' }, [
+  el('a', { href: '#challenge' }, ['🎯 Challenge — write your own attack in Python and measure it →']),
+]);
+
+app.append(hero(), challengeCallout, main);
 // ── Scope: what is real, what is not, and what this does not prove ──────────
 
 /**
@@ -2374,6 +2380,7 @@ const ACT_LINKS: readonly { readonly id: string; readonly label: string }[] = [
   { id: 'act-placement', label: '5 Encodings' },
   { id: 'act-bge', label: '6 Algebra' },
   { id: 'act-after', label: '7 After' },
+  { id: 'challenge', label: 'Challenge' },
 ];
 
 function actNav(): HTMLElement {
@@ -2453,13 +2460,36 @@ main.append(
   bgeSection(),
   afterSection(),
 );
+const challengeSection = el('section', {
+  id: 'challenge',
+  class: 'challenge-shell',
+  'aria-label': 'Challenge',
+});
+const readingSection = el('section', {
+  id: 'lecture-reading',
+  class: 'reading-shell reading-section',
+  'aria-labelledby': 'lecture-reading-title',
+});
 app.append(
+  challengeSection,
+  readingSection,
   el('footer', { class: 'scripture-footer' }, [
     el('p', {}, [
       'So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31',
     ]),
   ]),
 );
+mountGlassBoxChallenge(challengeSection);
+readingSection.innerHTML = readingSectionMarkup();
+
+function normalizeChallengeHash(): void {
+  if (location.hash !== '#student-adversary' && location.hash !== '#attack-challenge') return;
+  history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+  challengeSection.scrollIntoView({ block: 'start' });
+}
+
+normalizeChallengeHash();
+window.addEventListener('hashchange', normalizeChallengeHash);
 
 keyInput.addEventListener('input', () => {
   // A key the reader typed is theirs, and does not travel in a share link.

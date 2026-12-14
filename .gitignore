@@ -12,4 +12,6 @@ dist
 *.local
 playwright-report
 test-results
+__pycache__/
+*.py[cod]
 chat.md

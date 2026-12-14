@@ -26,6 +26,9 @@ every value it puts in memory? Software that has to decrypt on hardware its owne
 controls — a streaming client, a payment app, a licence check — has to answer it
 somehow, because it ships the key inside the binary.
 
+The final **Challenge** turns the same mechanism into student-written Python:
+choose the 256 bounded traces and recover a freshly sampled AES-128 key yourself.
+
 Chow, Eisen, Johnson and van Oorschot answered it in 2002 (SAC 2002) with the
 construction everything since is built on: **do not store the key at all**. Rewrite
 AES as a network of lookup tables, build each table with the round key already
@@ -131,6 +134,8 @@ button for you, because causing the failure is the point.
    that varied before the recovered map is applied is constant after it.
 7. **What came after.** Lepoint et al. (SAC 2013) cutting BGE to 2^22, and
    Rivain–Wang (TCHES 2019) breaking encodings wider than 4 bits.
+8. **Challenge.** Write `recover(oracle) -> bytes` in Python, collect the
+   declared production-trace bits, and return the exact fresh AES-128 key.
 
 ---
 
@@ -160,6 +165,48 @@ fourteen or so of the sixteen key bytes come back. Then tick the second target a
 run it again to see whether the combined targets recover the rest on that instance. Then change where the external encodings live in Act
 2 and see which of those changes does anything. Then run Act 6, which recovers the
 encodings from the tables without running the program once.
+
+---
+
+## Challenge: Write the DCA in Python
+
+The page now ends with a shared **Recover / Advanced** workspace. Its contract is
+`def recover(oracle) -> bytes`: return exactly sixteen AES-128 key bytes. Every
+trial samples a fresh key and fresh internal encodings, builds this repository's
+authoritative Chow-style table network, and selects one eligible first-round
+table-output trace bit for each byte. An encoding with no strict first-order
+winner for one of the declared targets is rejected during setup rather than
+being mislabeled as a successful target.
+
+`oracle.info()` is free and callable once. It declares the 256-trace budget, the
+sixteen retained sample indices, the selected S-box prediction bit for each key
+byte and the public AES S-box. `oracle.trace(plaintext)` accepts exactly sixteen
+chosen plaintext bytes, executes the production table evaluator, and returns two
+packed bytes containing those sixteen retained trace bits. Invalid calls consume
+their applicable allowance and fail closed.
+
+The worked solution sends `00…00` through `ff…ff`, so those 256 calls cover the
+complete byte domain in all sixteen positions. For each byte and key guess it
+splits the observed bits by the declared bit of `S(plaintext XOR guess)` and
+takes the absolute difference of the two means. The checker separately requires:
+
+- exact equality with the fresh sixteen-byte key;
+- the candidate to reproduce two fresh, withheld AES plaintext/ciphertext pairs
+  from the authoritative table network; and
+- every declared target to retain its reviewed strict-winner margin.
+
+The workspace reports exact successes, traces used and a Wilson success interval
+over 10 trials by default, up to 20. A blind key has probability `2^-128`. The
+Python runtime and its roughly 13 MiB of local assets load only after **Run** is
+pressed; opening the page, reading the solution or downloading the kit does not
+fetch Pyodide.
+
+The downloadable `glass-box-python-kit.zip` contains the starter, worked
+solution, runner, one pinned `cryptography` dependency, fixture and tests. Its README states the
+boundary explicitly: the browser Challenge is authoritative and takes bits from
+the full production table trace; the home oracle mirrors the contract and
+statistics with fresh eligible first-round channels instead of duplicating the
+2,032-table TypeScript generator.
 
 ---
 
@@ -243,10 +290,14 @@ source and deliberately not built: it needs a licence check first.
 ```bash
 npm install
 npm run dev          # serves the lab
-npm test             # the unit and correctness suite
+npm test             # unit, Python-kit and Tier-A mutation gates
 npm run build        # typecheck, then production build
+npm run test:python  # isolated take-home kit environment
+npm run test:challenge # production-browser Python Challenge and reading checks
+npm run test:challenge-mutations # 15 Tier-A acceptance mutants
 npm run test:a11y    # WCAG 2.1 A/AA gate against the production build
-npm run test:claims  # does the page tell the truth?
+npm run test:claims  # rendered claims plus Challenge/reading browser gates
+npm run check        # all required build, unit, Python and browser gates
 npm run og           # re-render the social preview card from a live run
 ```
 
@@ -256,6 +307,37 @@ npm run og           # re-render the social preview card from a live run
 ---
 
 ## Primary Sources, and What Was Checked Against Them
+
+### Rollout review set — exactly five sources
+
+The Challenge, Further reading block and December 2026 accuracy pass use this
+exact five-source set; no sixth source was added:
+
+1. **Act 2 — Chow-style tables.** James A. Muir, “A Tutorial on White-Box AES,”
+   [doi:10.1007/978-3-642-30904-5_9](https://doi.org/10.1007/978-3-642-30904-5_9)
+   (`EP2013-0104`).
+2. **Act 4 — differential computation analysis.** Joppe W. Bos, Charles Hubain, Wil Michiels and Philippe Teuwen,
+   “Differential Computation Analysis: Hiding Your White-Box Designs is Not
+   Enough,” [doi:10.1007/978-3-662-53140-2_11](https://doi.org/10.1007/978-3-662-53140-2_11)
+   (`EP2015-0753`).
+3. **Challenge — internal encodings.** Estuardo Alpirez Bock, Chris Brzuska, Wil Michiels and Alexander Treff, “On
+   the Ineffectiveness of Internal Encodings,”
+   [doi:10.1007/978-3-319-93387-0_6](https://doi.org/10.1007/978-3-319-93387-0_6)
+   (`EP2018-0301`).
+4. **Act 6 — algebraic table attack.** Thomas Lepoint, Matthieu Rivain, Yoni De Mulder, Peter Roelse and Bart
+   Preneel, “Another Nail in the Coffin of White-Box AES Implementations,”
+   [official IACR ePrint 2013/455](https://eprint.iacr.org/2013/455), no DOI
+   (`CL885`).
+5. **Act 7 — attack boundary.** Matthieu Rivain and Junwei Wang, “Analysis and Improvement of Differential
+   Computation Attacks against Internally-Encoded White-Box Implementations,”
+   [doi:10.13154/tches.v2019.i2.225-255](https://doi.org/10.13154/tches.v2019.i2.225-255)
+   (`CL1752`, verified through DataCite because Crossref has no record).
+
+All DOI and stable official-record metadata were rechecked on 14 December 2026.
+The accuracy review at baseline `f12e1eaa5ee7` recorded five no-change findings,
+zero fixes and zero blockers: the table-network scope, measured DCA limits,
+wider-encoding caveat, BGE A1 boundary and remote-encoding boundary were already
+stated correctly.
 
 Every central historical claim on this page names the section it comes from, and
 those sections were read rather than repeated. What was verified, and where:
@@ -314,15 +396,29 @@ the Appendix B cipher example appear in both editions.
 
 ## Build & Verify
 
-**190 tests in the required unit, rendered-claim and accessibility gates.**
+**219 tests in the required unit, Python-kit, rendered-claim, Challenge and
+accessibility gates, plus 15 killed production-changing Challenge mutants.**
 
-- **129 unit tests** (Vitest, `src/**/*.test.ts`).
+- **143 unit tests** (Vitest, `src/**/*.test.ts`), including the authoritative
+  trace projection, exact recovery, independent checker predicates and exact
+  five-source reading data.
+- **6 Python-kit tests** (`python/tests/test_kit.py`) covering a FIPS AES known
+  answer, the recorded fixture, five fresh recoveries, schema/budget failures and
+  a fixed-key negative control.
 - **58 claims tests** (Playwright, `e2e/claims.spec.ts` and `e2e/student-review.claims.spec.ts`) — checking that the page
   tells the truth, by comparing values the page itself printed and re-deriving its
   claims from what is on screen.
 - **3 accessibility tests** (Playwright + `@axe-core/playwright`,
   `e2e/a11y.spec.ts`) — the WCAG 2.1 A/AA gate, driven through thirty-odd states
   at 1280, 380 and 280 CSS pixels.
+- **9 Challenge/reading browser tests** (`e2e/challenge.spec.ts` and
+  `e2e/reading.spec.ts`) covering lazy runtime loading, 10/10 fresh recovery,
+  0/10 fixed control, failure recovery, exact source links and zero axe
+  violations at 1280, 380 and 280 CSS pixels.
+- **15/15 Tier-A mutations killed.** Each mutant changes the production bundle,
+  is killed by its named contract, recovery, schema or independent-evidence
+  assertion, and the runner verifies exact source and artifact restoration in
+  `mutation-evidence-challenge.json`.
 
 **Student-evidence regressions (2026-11-24).** Failed or replaced calculations
 retire dependent results; settings stay fixed during a calculation, and worker

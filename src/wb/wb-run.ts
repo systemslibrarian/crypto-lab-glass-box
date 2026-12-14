@@ -116,7 +116,7 @@ function setByte(vector: Uint32Array, index: number, value: number): void {
   vector[word] = ((vector[word] & ~(0xff << shift)) | ((value & 0xff) << shift)) >>> 0;
 }
 
-interface Sink {
+interface PackedSink {
   readonly bits: Uint8Array;
   readonly stride: number;
   readonly byteBase: number;
@@ -124,8 +124,30 @@ interface Sink {
   cursor: number;
 }
 
+interface SelectedSink {
+  readonly samples: Uint32Array;
+  readonly destinations: Uint16Array;
+  readonly values: Uint8Array;
+  cursor: number;
+  next: number;
+}
+
+type Sink = PackedSink | SelectedSink;
+
 function record(sink: Sink | null, value: number, width: number): void {
   if (sink === null) return;
+  if ('samples' in sink) {
+    let cursor = sink.cursor;
+    for (let bit = 0; bit < width; bit += 1) {
+      while (sink.next < sink.samples.length && sink.samples[sink.next] === cursor) {
+        sink.values[sink.destinations[sink.next]!] = (value >>> bit) & 1;
+        sink.next += 1;
+      }
+      cursor += 1;
+    }
+    sink.cursor = cursor;
+    return;
+  }
   const { bits, stride, byteBase, mask } = sink;
   let cursor = sink.cursor;
   for (let b = 0; b < width; b++) {
@@ -385,6 +407,41 @@ export function collectTraces(
   }
   if (onProgress) onProgress(traces);
   return { bits, stride, traces, totalBits: map.totalBits, map, inputs, outputs };
+}
+
+/**
+ * Run one authoritative table evaluation while retaining only named sample
+ * bits. The main lab records the whole trace; the Challenge declares a bounded
+ * first-round target and uses this projection so 256 Python oracle calls do not
+ * allocate 256 full trace matrices. Both paths pass through `runNetwork` and
+ * the same `record` function.
+ */
+export function collectSelectedTrace(
+  network: WhiteBoxNetwork,
+  input: Uint8Array,
+  samples: readonly number[] | Uint16Array | Uint32Array,
+): Uint8Array {
+  if (input.length !== 16) throw new Error('one table evaluation needs exactly 16 input bytes');
+  const total = traceMapFor(network).totalBits;
+  const ordered = Array.from(samples, (sample, destination) => ({ sample, destination }))
+    .sort((left, right) => left.sample - right.sample || left.destination - right.destination);
+  for (const { sample } of ordered) {
+    if (!Number.isInteger(sample) || sample < 0 || sample >= total) {
+      throw new Error(`selected trace sample ${sample} is outside 0 through ${total - 1}`);
+    }
+  }
+  const sink: SelectedSink = {
+    samples: Uint32Array.from(ordered, ({ sample }) => sample),
+    destinations: Uint16Array.from(ordered, ({ destination }) => destination),
+    values: new Uint8Array(ordered.length),
+    cursor: 0,
+    next: 0,
+  };
+  runNetwork(network, input, makeScratch(), sink);
+  if (sink.cursor !== total || sink.next !== sink.samples.length) {
+    throw new Error('the selected trace did not consume the reviewed production trace shape');
+  }
+  return sink.values;
 }
 
 /** Read one bit of a trace set. Used by the heatmap and by the tests. */

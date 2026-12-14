@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "key_hex": "000102030405060708090a0b0c0d0e0f",
+  "prediction_bits": [0, 3, 7, 2, 4, 6, 1, 5, 7, 0, 2, 4, 6, 1, 3, 5],
+  "flips": [0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1],
+  "zero_trace_hex": "e95a",
+  "aes_plaintext_hex": "00112233445566778899aabbccddeeff",
+  "aes_ciphertext_hex": "69c4e0d86a7b0430d8cdb78070b4c55a"
+}

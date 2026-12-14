@@ -370,7 +370,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#guide-rail [data-stage="build"]')).toHaveAttribute('data-state', 'done');
   await expect(page.locator('#guide-rail [data-stage="trace"]')).toHaveAttribute('data-state', 'active');
   await expect(page.locator('#guide-action button')).toHaveCount(1);
-  await expect(page.locator('#act-nav a')).toHaveCount(9);
+  await expect(page.locator('#act-nav a')).toHaveCount(10);
 
   // ── Every disclosure ships shut ────────────────────────────────────────
   // Seven at arrival, not ten: act 4's rank table, curve plot and per-byte

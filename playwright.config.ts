@@ -48,6 +48,7 @@ export default defineConfig({
     { name: 'og', testMatch: /ogshot\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'a11y', testMatch: /a11y\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark' } },
     { name: 'claims', testMatch: /claims\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark' } },
+    { name: 'challenge', testMatch: /(challenge|reading)\.spec\.ts/, use: { ...devices['Desktop Chrome'], colorScheme: 'dark' } },
   ],
   webServer: {
     /**
