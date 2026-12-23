@@ -99,7 +99,7 @@ test.describe('Python Glass Box DCA recovery Challenge', () => {
       await page.goto('./#challenge');
       const results = await new AxeBuilder({ page })
         .include('#challenge')
-        .include('#lecture-reading')
+        .include('#further-reading')
         .analyze();
       expect(results.violations).toEqual([]);
     });

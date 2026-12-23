@@ -1,0 +1,58 @@
+[
+  {
+    "label": "Act 2 — the original construction",
+    "citation": "Stanley Chow, Philip Eisen, Harold Johnson and Paul C. van Oorschot, “White-Box Cryptography and an AES Implementation,” Lecture Notes in Computer Science (SAC 2002), 2003, pp. 250–270.",
+    "doi": "10.1007/3-540-36492-7_17",
+    "catalogId": "CM885",
+    "checkedUtc": "2026-12-23",
+    "note": "The paper that introduced white-box AES: AES-128 rewritten as a network of lookup tables with the round keys folded in and random encodings on the wires between them, the construction Act 2 compiles and every attack on this page targets."
+  },
+  {
+    "label": "Act 2 — Chow-style tables",
+    "citation": "James A. Muir, “A Tutorial on White-Box AES,” Mathematics in Industry, 2012, pp. 209–229.",
+    "doi": "10.1007/978-3-642-30904-5_9",
+    "catalogId": "EP2013-0104",
+    "checkedUtc": "2026-12-14",
+    "note": "The tutorial supplies the Chow-style table families, mixing bijections and internal-encoding structure built by this exhibit."
+  },
+  {
+    "label": "Act 4 — differential computation analysis",
+    "citation": "Joppe W. Bos, Charles Hubain, Wil Michiels and Philippe Teuwen, “Differential Computation Analysis: Hiding Your White-Box Designs is Not Enough,” Lecture Notes in Computer Science, 2016, pp. 215–236.",
+    "doi": "10.1007/978-3-662-53140-2_11",
+    "catalogId": "EP2015-0753",
+    "checkedUtc": "2026-12-14",
+    "note": "The live attack applies the paper’s difference-of-means method to table-output software traces instead of physical power traces."
+  },
+  {
+    "label": "Challenge",
+    "citation": "Estuardo Alpirez Bock, Chris Brzuska, Wil Michiels and Alexander Treff, “On the Ineffectiveness of Internal Encodings — Revisiting the DCA Attack on White-Box Cryptography,” Lecture Notes in Computer Science, 2018, pp. 103–120.",
+    "doi": "10.1007/978-3-319-93387-0_6",
+    "catalogId": "EP2018-0301",
+    "checkedUtc": "2026-12-14",
+    "note": "The challenge resamples internal encodings and declares one eligible first-round target per byte rather than claiming every encoding exposes every simple target."
+  },
+  {
+    "label": "Act 6 — BGE step A1",
+    "citation": "Olivier Billet, Henri Gilbert and Charaf Ech-Chatbi, “Cryptanalysis of a White Box AES Implementation,” Lecture Notes in Computer Science (SAC 2004), 2004, pp. 227–240.",
+    "doi": "10.1007/978-3-540-30564-4_16",
+    "catalogId": "CL29716",
+    "checkedUtc": "2026-12-23",
+    "note": "The algebraic attack that takes the key of Chow’s white-box AES out of its lookup tables alone, with no traces; Act 6 runs its first step, A1, which strips each round output encoding down to an affine map."
+  },
+  {
+    "label": "Act 6 — algebraic table attack",
+    "citation": "Tancrède Lepoint, Matthieu Rivain, Yoni De Mulder, Peter Roelse and Bart Preneel, “Two Attacks on a White-Box AES Implementation,” Lecture Notes in Computer Science (SAC 2013), 2014, pp. 265–285.",
+    "doi": "10.1007/978-3-662-43414-7_14",
+    "catalogId": "CL20823",
+    "checkedUtc": "2026-12-23",
+    "note": "The browser implements only the encoding-recovery step and keeps the paper’s full algebraic key-recovery route outside its measured claim."
+  },
+  {
+    "label": "Act 7 — attack boundary",
+    "citation": "Matthieu Rivain and Junwei Wang, “Analysis and Improvement of Differential Computation Attacks against Internally-Encoded White-Box Implementations,” IACR Transactions on Cryptographic Hardware and Embedded Systems 2019(2), pp. 225–255.",
+    "doi": "10.13154/tches.v2019.i2.225-255",
+    "catalogId": "CL1752",
+    "checkedUtc": "2026-12-14",
+    "note": "The later analysis prevents the false conclusion that encodings wider than four bits are generally safe from the DCA family."
+  }
+]

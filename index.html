@@ -262,7 +262,44 @@
       })();
     </script>
 
-    <div id="app"></div>
+    <div id="app">
+      <!-- The hero, the exhibit strip, <main> and the Challenge are drawn by src/main.ts in front of
+           these three, which close the page in the shared order. -->
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Act 2 — the original construction.</strong> Stanley Chow, Philip Eisen, Harold Johnson and Paul C. van Oorschot, “White-Box Cryptography and an AES Implementation,” Lecture Notes in Computer Science (SAC 2002), 2003, pp. 250–270. <a href="https://doi.org/10.1007/3-540-36492-7_17" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-36492-7_17</a>. The paper that introduced white-box AES: AES-128 rewritten as a network of lookup tables with the round keys folded in and random encodings on the wires between them, the construction Act 2 compiles and every attack on this page targets.</li>
+      <li><strong>Act 2 — Chow-style tables.</strong> James A. Muir, “A Tutorial on White-Box AES,” Mathematics in Industry, 2012, pp. 209–229. <a href="https://doi.org/10.1007/978-3-642-30904-5_9" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-30904-5_9</a>. The tutorial supplies the Chow-style table families, mixing bijections and internal-encoding structure built by this exhibit.</li>
+      <li><strong>Act 4 — differential computation analysis.</strong> Joppe W. Bos, Charles Hubain, Wil Michiels and Philippe Teuwen, “Differential Computation Analysis: Hiding Your White-Box Designs is Not Enough,” Lecture Notes in Computer Science, 2016, pp. 215–236. <a href="https://doi.org/10.1007/978-3-662-53140-2_11" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-662-53140-2_11</a>. The live attack applies the paper’s difference-of-means method to table-output software traces instead of physical power traces.</li>
+      <li><strong>Challenge.</strong> Estuardo Alpirez Bock, Chris Brzuska, Wil Michiels and Alexander Treff, “On the Ineffectiveness of Internal Encodings — Revisiting the DCA Attack on White-Box Cryptography,” Lecture Notes in Computer Science, 2018, pp. 103–120. <a href="https://doi.org/10.1007/978-3-319-93387-0_6" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-93387-0_6</a>. The challenge resamples internal encodings and declares one eligible first-round target per byte rather than claiming every encoding exposes every simple target.</li>
+      <li><strong>Act 6 — BGE step A1.</strong> Olivier Billet, Henri Gilbert and Charaf Ech-Chatbi, “Cryptanalysis of a White Box AES Implementation,” Lecture Notes in Computer Science (SAC 2004), 2004, pp. 227–240. <a href="https://doi.org/10.1007/978-3-540-30564-4_16" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-30564-4_16</a>. The algebraic attack that takes the key of Chow’s white-box AES out of its lookup tables alone, with no traces; Act 6 runs its first step, A1, which strips each round output encoding down to an affine map.</li>
+      <li><strong>Act 6 — algebraic table attack.</strong> Tancrède Lepoint, Matthieu Rivain, Yoni De Mulder, Peter Roelse and Bart Preneel, “Two Attacks on a White-Box AES Implementation,” Lecture Notes in Computer Science (SAC 2013), 2014, pp. 265–285. <a href="https://doi.org/10.1007/978-3-662-43414-7_14" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-662-43414-7_14</a>. The browser implements only the encoding-recovery step and keeps the paper’s full algebraic key-recovery route outside its measured claim.</li>
+      <li><strong>Act 7 — attack boundary.</strong> Matthieu Rivain and Junwei Wang, “Analysis and Improvement of Differential Computation Attacks against Internally-Encoded White-Box Implementations,” IACR Transactions on Cryptographic Hardware and Embedded Systems 2019(2), pp. 225–255. <a href="https://doi.org/10.13154/tches.v2019.i2.225-255" target="_blank" rel="noopener noreferrer">doi:10.13154/tches.v2019.i2.225-255</a>. The later analysis prevents the false conclusion that encodings wider than four bits are generally safe from the DCA family.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-power-trace/">Power Trace</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-masked-core/">Masked Core</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-timing-oracle/">Timing Oracle</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/">AES Modes</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-model-breach/">Model Breach</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

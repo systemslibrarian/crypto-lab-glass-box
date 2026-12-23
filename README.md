@@ -308,36 +308,28 @@ npm run og           # re-render the social preview card from a live run
 
 ## Primary Sources, and What Was Checked Against Them
 
-### Rollout review set — exactly five sources
+### Further reading
 
-The Challenge, Further reading block and December 2026 accuracy pass use this
-exact five-source set; no sixth source was added:
+<!-- BEGIN GENERATED FURTHER READING -->
 
-1. **Act 2 — Chow-style tables.** James A. Muir, “A Tutorial on White-Box AES,”
-   [doi:10.1007/978-3-642-30904-5_9](https://doi.org/10.1007/978-3-642-30904-5_9)
-   (`EP2013-0104`).
-2. **Act 4 — differential computation analysis.** Joppe W. Bos, Charles Hubain, Wil Michiels and Philippe Teuwen,
-   “Differential Computation Analysis: Hiding Your White-Box Designs is Not
-   Enough,” [doi:10.1007/978-3-662-53140-2_11](https://doi.org/10.1007/978-3-662-53140-2_11)
-   (`EP2015-0753`).
-3. **Challenge — internal encodings.** Estuardo Alpirez Bock, Chris Brzuska, Wil Michiels and Alexander Treff, “On
-   the Ineffectiveness of Internal Encodings,”
-   [doi:10.1007/978-3-319-93387-0_6](https://doi.org/10.1007/978-3-319-93387-0_6)
-   (`EP2018-0301`).
-4. **Act 6 — algebraic table attack.** Thomas Lepoint, Matthieu Rivain, Yoni De Mulder, Peter Roelse and Bart
-   Preneel, “Another Nail in the Coffin of White-Box AES Implementations,”
-   [official IACR ePrint 2013/455](https://eprint.iacr.org/2013/455), no DOI
-   (`CL885`).
-5. **Act 7 — attack boundary.** Matthieu Rivain and Junwei Wang, “Analysis and Improvement of Differential
-   Computation Attacks against Internally-Encoded White-Box Implementations,”
-   [doi:10.13154/tches.v2019.i2.225-255](https://doi.org/10.13154/tches.v2019.i2.225-255)
-   (`CL1752`, verified through DataCite because Crossref has no record).
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
 
-All DOI and stable official-record metadata were rechecked on 14 December 2026.
-The accuracy review at baseline `f12e1eaa5ee7` recorded five no-change findings,
-zero fixes and zero blockers: the table-network scope, measured DCA limits,
-wider-encoding caveat, BGE A1 boundary and remote-encoding boundary were already
-stated correctly.
+- **Act 2 — the original construction.** Stanley Chow, Philip Eisen, Harold Johnson and Paul C. van Oorschot, “White-Box Cryptography and an AES Implementation,” Lecture Notes in Computer Science (SAC 2002), 2003, pp. 250–270. [doi:10.1007/3-540-36492-7_17](https://doi.org/10.1007/3-540-36492-7_17). The paper that introduced white-box AES: AES-128 rewritten as a network of lookup tables with the round keys folded in and random encodings on the wires between them, the construction Act 2 compiles and every attack on this page targets.
+- **Act 2 — Chow-style tables.** James A. Muir, “A Tutorial on White-Box AES,” Mathematics in Industry, 2012, pp. 209–229. [doi:10.1007/978-3-642-30904-5_9](https://doi.org/10.1007/978-3-642-30904-5_9). The tutorial supplies the Chow-style table families, mixing bijections and internal-encoding structure built by this exhibit.
+- **Act 4 — differential computation analysis.** Joppe W. Bos, Charles Hubain, Wil Michiels and Philippe Teuwen, “Differential Computation Analysis: Hiding Your White-Box Designs is Not Enough,” Lecture Notes in Computer Science, 2016, pp. 215–236. [doi:10.1007/978-3-662-53140-2_11](https://doi.org/10.1007/978-3-662-53140-2_11). The live attack applies the paper’s difference-of-means method to table-output software traces instead of physical power traces.
+- **Challenge.** Estuardo Alpirez Bock, Chris Brzuska, Wil Michiels and Alexander Treff, “On the Ineffectiveness of Internal Encodings — Revisiting the DCA Attack on White-Box Cryptography,” Lecture Notes in Computer Science, 2018, pp. 103–120. [doi:10.1007/978-3-319-93387-0_6](https://doi.org/10.1007/978-3-319-93387-0_6). The challenge resamples internal encodings and declares one eligible first-round target per byte rather than claiming every encoding exposes every simple target.
+- **Act 6 — BGE step A1.** Olivier Billet, Henri Gilbert and Charaf Ech-Chatbi, “Cryptanalysis of a White Box AES Implementation,” Lecture Notes in Computer Science (SAC 2004), 2004, pp. 227–240. [doi:10.1007/978-3-540-30564-4_16](https://doi.org/10.1007/978-3-540-30564-4_16). The algebraic attack that takes the key of Chow’s white-box AES out of its lookup tables alone, with no traces; Act 6 runs its first step, A1, which strips each round output encoding down to an affine map.
+- **Act 6 — algebraic table attack.** Tancrède Lepoint, Matthieu Rivain, Yoni De Mulder, Peter Roelse and Bart Preneel, “Two Attacks on a White-Box AES Implementation,” Lecture Notes in Computer Science (SAC 2013), 2014, pp. 265–285. [doi:10.1007/978-3-662-43414-7_14](https://doi.org/10.1007/978-3-662-43414-7_14). The browser implements only the encoding-recovery step and keeps the paper’s full algebraic key-recovery route outside its measured claim.
+- **Act 7 — attack boundary.** Matthieu Rivain and Junwei Wang, “Analysis and Improvement of Differential Computation Attacks against Internally-Encoded White-Box Implementations,” IACR Transactions on Cryptographic Hardware and Embedded Systems 2019(2), pp. 225–255. [doi:10.13154/tches.v2019.i2.225-255](https://doi.org/10.13154/tches.v2019.i2.225-255). The later analysis prevents the false conclusion that encodings wider than four bits are generally safe from the DCA family.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json` and is written here and into the page by
+`npm run reading:write`; `docs/doi-verification.json` holds one bibliographic
+record per DOI. The accuracy review at baseline `f12e1eaa5ee7` recorded five
+no-change findings, zero fixes and zero blockers: the table-network scope,
+measured DCA limits, wider-encoding caveat, BGE A1 boundary and remote-encoding
+boundary were already stated correctly.
 
 Every central historical claim on this page names the section it comes from, and
 those sections were read rather than repeated. What was verified, and where:
@@ -376,21 +368,15 @@ the Appendix B cipher example appear in both editions.
 
 ## Related Demos
 
-- [Power Trace](https://systemslibrarian.github.io/crypto-lab-power-trace/) —
-  first-order DPA on a physical power measurement. Same distinguisher, different
-  channel: DCA is that attack with a software execution trace in place of a
-  current probe, which is the observation Bos et al. start from.
-- [Masked Core](https://systemslibrarian.github.io/crypto-lab-masked-core/) —
-  second-order CPA against a masking countermeasure. The countermeasure line this
-  lab's Act 7 names as out of scope.
-- [Timing Oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/) —
-  a side channel that needs no access to the binary at all, for contrast with a
-  threat model that assumes total access.
-- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AES
-  itself, if the cipher rather than the implementation is the unfamiliar part.
-- [Model Breach](https://systemslibrarian.github.io/crypto-lab-model-breach/) —
-  what happens when a security model's assumptions drift from deployment. The
-  white-box model is the extreme case: the attacker owns everything.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Power Trace](https://systemslibrarian.github.io/crypto-lab-power-trace/)
+- [Masked Core](https://systemslibrarian.github.io/crypto-lab-masked-core/)
+- [Timing Oracle](https://systemslibrarian.github.io/crypto-lab-timing-oracle/)
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+- [Model Breach](https://systemslibrarian.github.io/crypto-lab-model-breach/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 
@@ -401,7 +387,7 @@ accessibility gates, plus 15 killed production-changing Challenge mutants.**
 
 - **143 unit tests** (Vitest, `src/**/*.test.ts`), including the authoritative
   trace projection, exact recovery, independent checker predicates and exact
-  five-source reading data.
+  seven-source reading data.
 - **6 Python-kit tests** (`python/tests/test_kit.py`) covering a FIPS AES known
   answer, the recorded fixture, five fresh recoveries, schema/budget failures and
   a fixed-key negative control.

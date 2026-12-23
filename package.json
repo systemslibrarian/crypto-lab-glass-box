@@ -6,8 +6,10 @@
   "scripts": {
     "check": "npm run build && npm test && npm run test:claims && npm run test:a11y",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run reading:check && tsc --noEmit && vite build",
     "preview": "vite preview",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check",
     "test": "npm run test:unit && npm run test:python && npm run test:challenge-mutations",
     "test:unit": "vitest run",
     "test:watch": "vitest",

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "power-trace",
+    "title": "Power Trace"
+  },
+  {
+    "id": "masked-core",
+    "title": "Masked Core"
+  },
+  {
+    "id": "timing-oracle",
+    "title": "Timing Oracle"
+  },
+  {
+    "id": "aes-modes",
+    "title": "AES Modes"
+  },
+  {
+    "id": "model-breach",
+    "title": "Model Breach"
+  }
+]

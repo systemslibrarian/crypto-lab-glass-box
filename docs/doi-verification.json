@@ -1,0 +1,137 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "Bibliographic checks for every DOI in src/reading.json: the DOI resolves in OpenAlex, and its title and first author match the Master Catalog row (a row that holds an ePrint version gives the ePrint year). No change to cryptographic code, attack exercises or research claims.",
+  "records": [
+    {
+      "doi": "10.1007/3-540-36492-7_17",
+      "title": "White-Box Cryptography and an AES Implementation",
+      "authors": [
+        "Stanley Chow",
+        "Philip A. Eisen",
+        "Harold Johnson",
+        "Paul C. van Oorschot"
+      ],
+      "year": 2003,
+      "venue": "Lecture notes in computer science",
+      "publisher": "Springer Science+Business Media",
+      "pages": "250-270",
+      "catalogId": "CM885",
+      "catalogNote": "Title and first author Stanley Chow match Master Catalog row CM885; the row and OpenAlex both give 2003, the proceedings year of SAC 2002.",
+      "abstractNote": "OpenAlex has no abstract for this paper; its OpenAlex keywords include \"white-box cryptography\", \"AES\", \"SubBytes\", \"side-channel attacks\". The note keeps to the title, those keywords and what this page itself builds and cites from the paper.",
+      "citation": "Stanley Chow, Philip Eisen, Harold Johnson and Paul C. van Oorschot, “White-Box Cryptography and an AES Implementation,” Lecture Notes in Computer Science (SAC 2002), 2003, pp. 250–270.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-36492-7_17",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-642-30904-5_9",
+      "title": "A Tutorial on White-Box AES",
+      "authors": [
+        "James A. Muir"
+      ],
+      "year": 2012,
+      "venue": "Mathematics in industry",
+      "publisher": "Springer Nature",
+      "pages": "209-229",
+      "catalogId": "EP2013-0104",
+      "catalogNote": "Title and first author James A. Muir match Master Catalog row EP2013-0104, which gives the ePrint year 2013; OpenAlex gives the book-chapter year 2012.",
+      "citation": "James A. Muir, “A Tutorial on White-Box AES,” Mathematics in Industry, 2012, pp. 209–229.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-30904-5_9",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-662-53140-2_11",
+      "title": "Differential Computation Analysis: Hiding Your White-Box Designs is Not Enough",
+      "authors": [
+        "Joppe W. Bos",
+        "Charles Hubain",
+        "Wil Michiels",
+        "Philippe Teuwen"
+      ],
+      "year": 2016,
+      "venue": "Lecture notes in computer science",
+      "publisher": "Springer Science+Business Media",
+      "pages": "215-236",
+      "catalogId": "EP2015-0753",
+      "catalogNote": "Title and first author Joppe W. Bos match Master Catalog row EP2015-0753, which gives the ePrint year 2015; OpenAlex gives the CHES 2016 year 2016.",
+      "citation": "Joppe W. Bos, Charles Hubain, Wil Michiels and Philippe Teuwen, “Differential Computation Analysis: Hiding Your White-Box Designs is Not Enough,” Lecture Notes in Computer Science, 2016, pp. 215–236.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-53140-2_11",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-319-93387-0_6",
+      "title": "On the Ineffectiveness of Internal Encodings - Revisiting the DCA Attack on White-Box Cryptography",
+      "authors": [
+        "Estuardo Alpírez Bock",
+        "Chris Brzuska",
+        "Wil Michiels",
+        "Alexander Treff"
+      ],
+      "year": 2018,
+      "venue": "Lecture notes in computer science",
+      "publisher": "Springer Science+Business Media",
+      "pages": "103-120",
+      "catalogId": "EP2018-0301",
+      "catalogNote": "Title, year 2018 and first author Estuardo Alpirez Bock match Master Catalog row EP2018-0301.",
+      "citation": "Estuardo Alpirez Bock, Chris Brzuska, Wil Michiels and Alexander Treff, “On the Ineffectiveness of Internal Encodings — Revisiting the DCA Attack on White-Box Cryptography,” Lecture Notes in Computer Science, 2018, pp. 103–120.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-93387-0_6",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-540-30564-4_16",
+      "title": "Cryptanalysis of a White Box AES Implementation",
+      "authors": [
+        "Olivier Billet",
+        "Henri Gilbert",
+        "Charaf Ech-Chatbi"
+      ],
+      "year": 2004,
+      "venue": "Lecture notes in computer science",
+      "publisher": "Springer Science+Business Media",
+      "pages": "227-240",
+      "catalogId": "CL29716",
+      "catalogNote": "Title, year 2004 and first author Olivier Billet match Master Catalog row CL29716.",
+      "abstractNote": "OpenAlex has no abstract for this paper; its OpenAlex keywords include \"white-box attacks\", \"AES\", \"cryptanalysis\", \"key extraction\". The note keeps to the title, those keywords and what this page itself builds and cites from the paper.",
+      "citation": "Olivier Billet, Henri Gilbert and Charaf Ech-Chatbi, “Cryptanalysis of a White Box AES Implementation,” Lecture Notes in Computer Science (SAC 2004), 2004, pp. 227–240.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-30564-4_16",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-662-43414-7_14",
+      "title": "Two Attacks on a White-Box AES Implementation",
+      "authors": [
+        "Tancrède Lepoint",
+        "Matthieu Rivain",
+        "Yoni De Mulder",
+        "Peter Roelse",
+        "Bart Preneel"
+      ],
+      "year": 2014,
+      "venue": "Lecture notes in computer science",
+      "publisher": "Springer Science+Business Media",
+      "pages": "265-285",
+      "catalogId": "CL20823",
+      "catalogNote": "Title, year 2014 and first author Tancrède Lepoint match Master Catalog row CL20823. This SAC 2013 paper replaces the earlier entry for IACR ePrint 2013/455, whose record (Master Catalog row CL885 and OpenAlex) lists only Tancrède Lepoint and Matthieu Rivain as authors, under the title \"Another Nail in the Coffin of White-Box AES Implementations\".",
+      "abstractNote": "OpenAlex has no abstract for this paper; its OpenAlex keywords include \"white-box cryptography\", \"key extraction\", \"collision attack\", \"implementation attacks\". The note keeps to the title, those keywords and what this page itself builds and cites from the paper.",
+      "citation": "Tancrède Lepoint, Matthieu Rivain, Yoni De Mulder, Peter Roelse and Bart Preneel, “Two Attacks on a White-Box AES Implementation,” Lecture Notes in Computer Science (SAC 2013), 2014, pp. 265–285.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-43414-7_14",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.13154/tches.v2019.i2.225-255",
+      "title": "Analysis and Improvement of Differential Computation Attacks against Internally-Encoded White-Box Implementations",
+      "authors": [
+        "Matthieu Rivain",
+        "Junwei Wang"
+      ],
+      "year": 2019,
+      "venue": "IACR Transactions on Cryptographic Hardware and Embedded Systems",
+      "publisher": "International Association for Cryptologic Research",
+      "pages": "225-255",
+      "catalogId": "CL1752",
+      "catalogNote": "Title, year 2019 and first author Matthieu Rivain match Master Catalog row CL1752. OpenAlex resolves this DOI to the same article under its current TCHES DOI, 10.46586/tches.v2019.i2.225-255.",
+      "citation": "Matthieu Rivain and Junwei Wang, “Analysis and Improvement of Differential Computation Attacks against Internally-Encoded White-Box Implementations,” IACR Transactions on Cryptographic Hardware and Embedded Systems 2019(2), pp. 225–255.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.13154/tches.v2019.i2.225-255",
+      "checkedUtc": "2026-12-23"
+    }
+  ]
+}

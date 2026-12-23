@@ -55,7 +55,6 @@ import {
 } from './ui/dom.js';
 import { drawCurves, drawFocusHeatmap, drawPeaksPerGuess, drawTraceHeatmap } from './ui/plots.js';
 import { mountGlassBoxChallenge } from './student-challenge.js';
-import { readingSectionMarkup } from './reading.js';
 
 // ── the worker client ───────────────────────────────────────────────────────
 
@@ -276,7 +275,9 @@ const challengeCallout = el('aside', { class: 'challenge-callout', 'aria-label':
   el('a', { href: '#challenge' }, ['🎯 Challenge — write your own attack in Python and measure it →']),
 ]);
 
-app.append(hero(), challengeCallout, main);
+// In front of the three blocks index.html already holds -- Further reading,
+// Related demos and the scripture footer -- which close the page.
+app.prepend(hero(), challengeCallout, main);
 // ── Scope: what is real, what is not, and what this does not prove ──────────
 
 /**
@@ -2465,22 +2466,9 @@ const challengeSection = el('section', {
   class: 'challenge-shell',
   'aria-label': 'Challenge',
 });
-const readingSection = el('section', {
-  id: 'lecture-reading',
-  class: 'reading-shell reading-section',
-  'aria-labelledby': 'lecture-reading-title',
-});
-app.append(
-  challengeSection,
-  readingSection,
-  el('footer', { class: 'scripture-footer' }, [
-    el('p', {}, [
-      'So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31',
-    ]),
-  ]),
-);
+// The Challenge is the last exhibit: after <main>, before Further reading.
+main.after(challengeSection);
 mountGlassBoxChallenge(challengeSection);
-readingSection.innerHTML = readingSectionMarkup();
 
 function normalizeChallengeHash(): void {
   if (location.hash !== '#student-adversary' && location.hash !== '#attack-challenge') return;

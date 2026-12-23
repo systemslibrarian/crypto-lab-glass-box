@@ -1,24 +1,27 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { READING_DATA, readingSectionMarkup, withReading } from './reading.js';
+import { EXHIBIT_NOTES, READING_LIST, withReading } from './reading.js';
 
 const EXPECTED = [
+  '10.1007/3-540-36492-7_17',
   '10.1007/978-3-642-30904-5_9',
   '10.1007/978-3-662-53140-2_11',
   '10.1007/978-3-319-93387-0_6',
-  'https://eprint.iacr.org/2013/455',
+  '10.1007/978-3-540-30564-4_16',
+  '10.1007/978-3-662-43414-7_14',
   '10.13154/tches.v2019.i2.225-255',
 ] as const;
 
 describe('Glass Box Further reading data', () => {
-  it('pins exactly the reviewed five-source set and registry check date', () => {
-    const entries = Object.values(READING_DATA.papers);
-    expect(entries.map((paper) => 'doi' in paper ? paper.doi : paper.url)).toEqual(EXPECTED);
-    expect(entries.map((paper) => paper.library)).toEqual([
-      'EP2013-0104', 'EP2015-0753', 'EP2018-0301', 'CL885', 'CL1752',
+  it('pins exactly the reviewed seven-source set and each registry check date', () => {
+    expect(READING_LIST.map((paper) => paper.doi ?? paper.officialSource)).toEqual(EXPECTED);
+    expect(READING_LIST.map((paper) => paper.catalogId)).toEqual([
+      'CM885', 'EP2013-0104', 'EP2015-0753', 'EP2018-0301', 'CL29716', 'CL20823', 'CL1752',
     ]);
-    expect(entries.every((paper) => paper.checkedUtc === '2026-12-14')).toBe(true);
+    expect(READING_LIST.map((paper) => paper.checkedUtc)).toEqual([
+      '2026-12-23', '2026-12-14', '2026-12-14', '2026-12-14', '2026-12-23', '2026-12-23', '2026-12-14',
+    ]);
   });
 
   it('maps only to real page exhibits and keeps result notes free of decimal fractions', () => {
@@ -26,21 +29,29 @@ describe('Glass Box Further reading data', () => {
       readFileSync(new URL('../index.html', import.meta.url), 'utf8'),
       readFileSync(new URL('./main.ts', import.meta.url), 'utf8'),
     ].join('\n');
-    for (const [id, notes] of Object.entries(READING_DATA.exhibits)) {
-      expect(sources).toContain(`'${id}'`);
-      for (const note of notes) expect(note.why).not.toMatch(/\b\d+\.\d+\b/);
+    for (const id of Object.keys(EXHIBIT_NOTES)) expect(sources).toContain(`'${id}'`);
+    for (const paper of READING_LIST) {
+      expect(paper.note).not.toMatch(/\b\d+\.\d+\b/);
+      // Every label names an act the page really has, or the Challenge.
+      const act = /^Act (\d)\b/.exec(paper.label);
+      if (act) expect(sources).toContain(`'Act ${act[1]}'`);
+      else expect(paper.label).toBe('Challenge');
     }
   });
 
-  it('renders visible DOI text from the shared renderer in exhibit order', () => {
-    const markup = readingSectionMarkup();
-    expect(markup).toContain('Further reading');
-    let previous = -1;
-    for (const value of EXPECTED) {
-      const visible = value.startsWith('http') ? value : `doi:${value}`;
-      const index = markup.indexOf(visible);
-      expect(index).toBeGreaterThan(previous);
-      previous = index;
+  it('writes visible DOI text into the page and the README in reading order', () => {
+    for (const file of ['../index.html', '../README.md']) {
+      const text = readFileSync(new URL(file, import.meta.url), 'utf8');
+      const start = text.indexOf('<!-- BEGIN GENERATED FURTHER READING -->');
+      const block = text.slice(start, text.indexOf('<!-- END GENERATED FURTHER READING -->'));
+      expect(start).toBeGreaterThan(-1);
+      if (file.endsWith('.html')) expect(block).toContain('Further reading');
+      let previous = -1;
+      for (const value of EXPECTED) {
+        const index = block.indexOf(`doi:${value}`);
+        expect(index).toBeGreaterThan(previous);
+        previous = index;
+      }
     }
   });
 
