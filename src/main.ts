@@ -2358,38 +2358,40 @@ function guideSection(): HTMLElement {
   ]);
 }
 
-// ── the act navigator ───────────────────────────────────────────────────────
+// ── the exhibit strip ───────────────────────────────────────────────────────
 
 /**
- * A slim sticky index of the acts.
+ * The shared exhibit strip: a jump menu to every act and the Challenge, each a
+ * two-digit number above the act's short name.
  *
- * The page is long -- that is a property of the subject, not a defect -- and a
- * reader four screens into act 4 has no way back without scrolling past
- * everything. This gives them one, marks where they are, and costs 34 pixels.
- *
- * It sticks BELOW the shared top bar rather than under it, and the offset is
- * measured from the bar at run time rather than hard-coded, because that bar is
- * copied from a sibling lab and its height is not this repo's to assume.
+ * The page is long -- that is a property of the subject, not a defect -- and the
+ * strip is the map of it, between the guided route and the acts. The number is
+ * aria-hidden, so each link is named by its act alone ("Challenge").
  */
 const ACT_LINKS: readonly { readonly id: string; readonly label: string }[] = [
-  { id: 'guide', label: 'Start' },
-  { id: 'scope', label: 'Scope' },
-  { id: 'act-threat', label: '1 Threat model' },
-  { id: 'act-build', label: '2 Build' },
-  { id: 'act-trace', label: '3 Trace' },
-  { id: 'act-dca', label: '4 Recover' },
-  { id: 'act-placement', label: '5 Encodings' },
-  { id: 'act-bge', label: '6 Algebra' },
-  { id: 'act-after', label: '7 After' },
+  { id: 'act-threat', label: 'Threat model' },
+  { id: 'act-build', label: 'Build' },
+  { id: 'act-trace', label: 'Trace' },
+  { id: 'act-dca', label: 'Recover' },
+  { id: 'act-placement', label: 'Encodings' },
+  { id: 'act-bge', label: 'Algebra' },
+  { id: 'act-after', label: 'After' },
   { id: 'challenge', label: 'Challenge' },
 ];
 
 function actNav(): HTMLElement {
-  const nav = el('nav', { class: 'act-nav', id: 'act-nav', 'aria-label': 'Acts' });
-  for (const link of ACT_LINKS) {
-    nav.append(el('a', { href: `#${link.id}`, 'data-act-link': link.id }, [link.label]));
-  }
-  return nav;
+  const list = el('ol', { role: 'list' });
+  ACT_LINKS.forEach((link, index) => {
+    list.append(
+      el('li', {}, [
+        el('a', { class: 'exhibit-strip-item', href: `#${link.id}`, 'data-act-link': link.id }, [
+          el('span', { class: 'exhibit-strip-num', 'aria-hidden': 'true' }, [String(index + 1).padStart(2, '0')]),
+          ` ${link.label}`,
+        ]),
+      ]),
+    );
+  });
+  return el('nav', { class: 'act-nav exhibit-strip', id: 'act-nav', 'aria-label': 'Exhibits' }, [list]);
 }
 
 function trackActiveAct(): void {
@@ -2439,19 +2441,20 @@ function trackActiveAct(): void {
 
 // ── mounting, last, so every declaration it touches is initialised ─────────
 
-// The act navigator goes between the hero and the acts, and is inserted HERE
-// rather than at the `app.append` above because its link list is a `const`
-// declared further down the file: calling `actNav()` up there reads it inside
-// its temporal dead zone and the whole page fails to render.
-app.insertBefore(actNav(), main);
-
 seedInput.addEventListener('input', () => {
   state.seed = seedInput.value.trim();
   retireBuild('the encoding seed changed');
 });
 
+// The exhibit strip goes after the guided route and before the acts, the way
+// the shared top of the page puts a lab's beginner path above its strip: the
+// route's first action then stays in the first screen on a phone. It is built
+// HERE rather than at the `app.prepend` above because its link list is a
+// `const` declared further down the file: calling `actNav()` up there reads it
+// inside its temporal dead zone and the whole page fails to render.
 main.append(
   guideSection(),
+  actNav(),
   scopeSection(),
   threatSection(),
   buildSection(),

@@ -53,7 +53,7 @@ test.describe('Python Glass Box DCA recovery Challenge', () => {
     await expect(page.locator('.challenge-level')).toHaveText('Advanced');
     await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
     await expect(page.locator('#challenge')).toHaveAttribute('data-pyodide-version', '314.0.8');
-    await expect(page.locator('#act-nav a').last()).toHaveText('Challenge');
+    await expect(page.locator('#act-nav a').last()).toHaveAccessibleName('Challenge');
     await expect(page.locator('#student-code')).toHaveValue(/^def recover\(oracle\) -> bytes:/);
     await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'glass-box-python-kit.zip');
     await expect(page.locator('#challenge')).toContainText('256');

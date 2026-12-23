@@ -196,52 +196,104 @@ body {
   }
 }
 
-/* ── the act navigator ───────────────────────────────────────────────────── */
+/* ── the exhibit strip ───────────────────────────────────────────────────── */
 
 /*
- * Sticky BELOW the shared top bar. `--topbar-h` is measured from that bar at run
- * time rather than assumed, because the bar is copied from a sibling lab and its
- * height is not this repo's to hard-code. The fallback keeps the nav usable if
- * the measurement never runs.
+ * The shared exhibit strip: one row of equal cells on a desktop, a grid of two
+ * columns on a phone, each cell a two-digit number above the act's short name,
+ * the act being read underlined in the accent. It is a jump menu, not a sticky
+ * bar: on a phone its four rows would cover a quarter of the screen. It sits
+ * after the guided route, so the route's first action stays in the first
+ * screen on a phone.
+ *
+ * `--topbar-h` is measured from the shared top bar at run time rather than
+ * assumed, because the bar is copied from a sibling lab and its height is not
+ * this repo's to hard-code. Every strip target clears it when jumped to.
+ *
+ * `--strip-line` is the cell boundary, mapped to `--edge`, the control-edge
+ * token that clears 5.3:1 against every surface. Each cell draws its own top and
+ * left line; the list draws the right and bottom edge, so every cell keeps an
+ * edge. The `#app` prefix outranks the page-wide `#app a` and focus rules.
  */
 :root {
   --topbar-h: 63px;
 }
-#app .act-nav {
-  position: sticky;
-  top: var(--topbar-h);
-  z-index: 900;
+#app .act,
+#app .guide,
+#app #challenge {
+  scroll-margin-top: calc(var(--topbar-h) + 0.75rem);
+}
+.exhibit-strip {
+  --strip-line: var(--edge);
+  margin: 1.25rem 0;
+}
+.exhibit-strip > ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol > li {
   display: flex;
-  gap: 0.15rem;
-  overflow-x: auto;
-  background-color: var(--bg);
-  border-bottom: 1px solid var(--border);
-  margin: 0 calc(-1 * clamp(1rem, 3vw, 2rem));
-  padding: 0 clamp(1rem, 3vw, 2rem);
-  scrollbar-width: thin;
 }
-#app .act-nav a {
-  flex: 0 0 auto;
-  padding: 0.45rem 0.6rem;
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: var(--text-muted);
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-}
-#app .act-nav a:hover {
+#app .exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.65rem 0.7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 var(--strip-line);
+  background: var(--panel);
   color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
-#app .act-nav a[aria-current='true'] {
-  color: var(--accent);
+.exhibit-strip-num {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--text-dim);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+}
+#app .exhibit-strip-item:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+}
+#app .exhibit-strip .exhibit-strip-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+#app .exhibit-strip-item[aria-current='true'] {
   border-bottom-color: var(--accent);
 }
-/* Anchored sections must clear both sticky bars when jumped to. */
-#app .act,
-#app .guide {
-  scroll-margin-top: calc(var(--topbar-h) + 3rem);
+#app .exhibit-strip-item[aria-current='true'] .exhibit-strip-num {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .exhibit-strip > ol {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* ── the guided route ────────────────────────────────────────────────────── */
@@ -1079,37 +1131,7 @@ body {
   --student-alarm-ink: var(--alarm-ink);
   --student-mono: var(--mono);
 }
-.reading-section {
-  margin: 1.5rem 0;
-  padding: 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
-}
-.reading-section h2 {
-  margin-top: 0;
-}
-.reading-list {
-  display: grid;
-  gap: 1rem;
-  padding-left: 1.35rem;
-  min-width: 0;
-}
-.reading-list > li {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.reading-refs {
-  display: block;
-  color: var(--accent);
-  font-weight: 700;
-}
-.reading-why {
-  margin: 0.35rem 0 0;
-  color: var(--text-dim);
-}
-.student-workspace a,
-.reading-section a {
+.student-workspace a {
   display: inline-flex;
   min-height: 24px;
   align-items: center;
@@ -1118,19 +1140,87 @@ body {
   word-break: break-word;
 }
 
-/* ── the scripture footer ───────────────────────────────────────────────── */
+/* ── the end of the page: Further reading, Related demos, the verse ─────── */
 
+/*
+ * The three blocks index.html holds after <main> and the Challenge, in the
+ * column of #app like everything above them. The `#app` prefix outranks the
+ * page-wide `#app h2`, `#app p` and `#app a` rules.
+ */
+#further-reading,
+.related-demos,
 .scripture-footer {
-  max-width: 76rem;
-  margin: 3rem auto 0;
-  padding: 1.2rem clamp(1rem, 3vw, 2rem) 2rem;
-  border-top: 1px solid var(--border);
+  box-sizing: border-box;
 }
-.scripture-footer p {
+#app #further-reading {
+  margin: 2.5rem 0 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+#app #further-reading h2,
+#app .related-demos h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+#app #further-reading > p {
+  max-width: none;
+  margin: 0 0 0.85rem;
+  color: var(--text-dim);
+  line-height: 1.55;
+}
+#app #further-reading ul {
+  display: grid;
+  gap: 0.65rem;
   margin: 0;
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  font-style: italic;
+  padding-left: 1.25rem;
+}
+#app #further-reading li {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#app .related-demos {
+  margin: 0 0 1.5rem;
+}
+#app .related-demos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#app .related-demos a {
+  display: inline-block;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+}
+#app .related-demos a:hover,
+#app .related-demos a:focus-visible {
+  border-color: var(--accent);
+  text-decoration: underline;
+}
+#app .scripture-footer {
+  margin: 0;
+  padding: 1.25rem 0 2.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  text-align: center;
+}
+#app .scripture-footer p {
+  max-width: none;
+  margin: 0.35rem 0;
+  line-height: 1.55;
+}
+@media (max-width: 480px) {
+  #app #further-reading {
+    padding: 1rem 0.9rem 0.85rem;
+  }
 }
 
 /*

@@ -362,7 +362,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('[data-negative-claim="NEG-1"]')).toHaveCount(1);
   await expect(page.locator('#scope [data-negative-claim="NEG-1"]')).toHaveCount(1);
 
-  // ── The guided route, and the act navigator ────────────────────────────
+  // ── The guided route, and the exhibit strip ────────────────────────────
   // The rail tracks what has been DONE, not where the reader has scrolled, so
   // at arrival exactly one stage is complete: the page builds on load.
   await expect(page.locator('#guide-rail [data-stage]')).toHaveCount(5);
@@ -370,7 +370,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#guide-rail [data-stage="build"]')).toHaveAttribute('data-state', 'done');
   await expect(page.locator('#guide-rail [data-stage="trace"]')).toHaveAttribute('data-state', 'active');
   await expect(page.locator('#guide-action button')).toHaveCount(1);
-  await expect(page.locator('#act-nav a')).toHaveCount(10);
+  // Seven acts and the Challenge: the shared strip lists the exhibits only.
+  await expect(page.locator('#act-nav a')).toHaveCount(8);
 
   // ── Every disclosure ships shut ────────────────────────────────────────
   // Seven at arrival, not ten: act 4's rank table, curve plot and per-byte
@@ -1001,7 +1002,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await page.locator('#act-nav a').first().focus();
   await expect(page.locator('#act-nav a').first()).toBeFocused();
-  await scanAt('a link in the sticky act navigator focused');
+  await scanAt('a link in the exhibit strip focused');
 
   // -- Back to a plain program, traced and attacked ------------------------
   await afterRun(page, 'build-status', () => page.locator('#placement-none').check());
