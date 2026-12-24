@@ -1,103 +1,103 @@
 {
-  "recordedAt": "2026-12-24T01:24:57.682Z",
+  "recordedAt": "2026-12-24T02:02:32.283Z",
   "source": "src/challenge/dca-recovery.ts",
   "expectedMutationCount": 15,
   "baselinePassed": true,
-  "baselineArtifactSha256": "39c1671f217f388598441f9eb7a03923f3093e14db45bc827cfca3a6ec351803",
+  "baselineArtifactSha256": "0395f9ff024d969f0934da8953eb1a6c0102eccfb0383f2a81ebcd7bf9d1a22d",
   "sourceSha256": "ce47310778943e7f086def809dcb6ff06e26f12e005620adf52e5246cb60f88b",
   "mutations": [
     {
       "name": "trace budget reduced",
       "owner": "pins the 256-trace budget, fresh encodings and exact 16-byte answer schema",
-      "mutantArtifactSha256": "9ddf2a2c24f58de82c8e0c5349ecea678323b054f7737f7c244c7a0a32fe22ee",
+      "mutantArtifactSha256": "2ee7dfe408083b15b8d5a8e91a65f9d86682697ca3a50e2cfb9db1afd48fb5ef",
       "killed": true
     },
     {
       "name": "AES key width reduced",
       "owner": "pins the 256-trace budget, fresh encodings and exact 16-byte answer schema",
-      "mutantArtifactSha256": "4d8c5016901c667ad90706edc8975451bdb158eff94dc28654e65b0874f79570",
+      "mutantArtifactSha256": "dec5eb02300fc6be8abd81389fc1fe688a0f250813fb3f32b59ff945972a2c4d",
       "killed": true
     },
     {
       "name": "withheld pair count reduced",
       "owner": "pins the 256-trace budget, fresh encodings and exact 16-byte answer schema",
-      "mutantArtifactSha256": "601dff949d158c4bfd2c7788afeb4ac39dd87985fc6ea43dea81a4156e56048e",
+      "mutantArtifactSha256": "c4f13669b07a8f8cedb9b4c262f157b6faed5430f04ff473790ab59654974e71",
       "killed": true
     },
     {
       "name": "target margin floor removed",
       "owner": "pins the 256-trace budget, fresh encodings and exact 16-byte answer schema",
-      "mutantArtifactSha256": "ea6ea75428b5bff85acc0549a6e819edaa48d5007c65f6acdb2d906d165bfcee",
+      "mutantArtifactSha256": "b30fac659eb011a8e483f29240e5baea09f2e741a6c21fe8db2d80a15033f118",
       "killed": true
     },
     {
       "name": "valid trace length rejected instead of invalid length",
       "owner": "enforces the info and trace budgets with strict call schemas",
-      "mutantArtifactSha256": "beed8ca4c4aa4b7ed74f33496c9fb8219a3ea7a9ae604a8914ec9c5d49827552",
+      "mutantArtifactSha256": "bb645f5bdb343989fae777b0a994e4c3f7e98048042628b212b47d95a3e33bbe",
       "killed": true
     },
     {
       "name": "selected trace bit erased",
       "owner": "accepts difference-of-means recovery and rejects a fixed control",
-      "mutantArtifactSha256": "64a52ab14defe8a9cdc67ab9a2a6602bc674beeb1b81090644a63a71aa2a1191",
+      "mutantArtifactSha256": "1742396f3e1d2bb1a3adefdd889ed7bd620831dcec9172b6e65d882ef408f901",
       "killed": true
     },
     {
       "name": "extra recovery row accepted",
       "owner": "accepts difference-of-means recovery and rejects a fixed control",
-      "mutantArtifactSha256": "d957bef053262aa7dc0b51a21fa7d0c0edf58566d306a4ead2058a3f745e7f70",
+      "mutantArtifactSha256": "6987a00a66c140dcc6ff992c1932bdb734d208b98e7bffd18b97e8a9ac073d83",
       "killed": true
     },
     {
       "name": "lowest score selected",
       "owner": "accepts difference-of-means recovery and rejects a fixed control",
-      "mutantArtifactSha256": "54d4a355186e34c9ad98e8ad1eb9d4e3915a9fe104ac064cf86cd47604d0f43f",
+      "mutantArtifactSha256": "5d8f4a3cc65743d7712ea1e2d46dae5ab6f3e672e52a6b5bf1f1ed522e58f2ca",
       "killed": true
     },
     {
       "name": "exact key byte comparison inverted",
       "owner": "checks exact equality and two withheld AES pairs independently",
-      "mutantArtifactSha256": "4b0231e1faf93f7856029ece98d96f3e041496824d54f2dac05c3a9a00988051",
+      "mutantArtifactSha256": "59609ec3a6625a80c441d9fcc5678cc1109a8914484d5a7e6aa207c88b0881e3",
       "killed": true
     },
     {
       "name": "one withheld AES pair skipped",
       "owner": "checks exact equality and two withheld AES pairs independently",
-      "mutantArtifactSha256": "d7871976f3685e13439ed91a0bc4d5b6d4d20457606942ecae240f954971feab",
+      "mutantArtifactSha256": "e819eb6f5b238cf204cb66df704b25c546799aa36e777d4e2d320fe5e7e99eb4",
       "killed": true
     },
     {
       "name": "valid target margin inverted",
       "owner": "checks exact equality and two withheld AES pairs independently",
-      "mutantArtifactSha256": "da4251ef46c4e2d157aa25f8c158488989ed12d594b33ca5c273776adb1883fa",
+      "mutantArtifactSha256": "041b9cce999189c8977e33f2ef78c4100d83fade4f56e5f5a70acab16004f70c",
       "killed": true
     },
     {
       "name": "exact-key condition removed from win",
       "owner": "checks exact equality and two withheld AES pairs independently",
-      "mutantArtifactSha256": "ba7377368f1f783cc54cc3f2115a049297e31a6ef7d3893a5e3c851df3cebc8a",
+      "mutantArtifactSha256": "175ea60e828c7a0a3b90f991e5f8cd52310c99938551b65ebac0aeac993c8128",
       "killed": true
     },
     {
       "name": "withheld-pair condition removed from win",
       "owner": "checks exact equality and two withheld AES pairs independently",
-      "mutantArtifactSha256": "dc7874d332e5d811f42f3d8dc5f1d339cd92de62a6422a0248665a7d677bdba4",
+      "mutantArtifactSha256": "c873db4a9f07f19bac919d951faabbd035c205cf7d53a35ebda13554c5cb7ac3",
       "killed": true
     },
     {
       "name": "target-validity condition removed from win",
       "owner": "checks exact equality and two withheld AES pairs independently",
-      "mutantArtifactSha256": "a7ec67c2f00a8cc00e1347a346561d09f7ffcdfc1624cd38ab985eb7ab01a3ab",
+      "mutantArtifactSha256": "866d9014650c7a3f3e150e99a0136c771ed26481e1145a903ac259d849db7d8c",
       "killed": true
     },
     {
       "name": "short result accepted",
       "owner": "pins the 256-trace budget, fresh encodings and exact 16-byte answer schema",
-      "mutantArtifactSha256": "577ea4bf0fb79505275fd6262909227498351193d2cd6345763b5ea1f71e62a5",
+      "mutantArtifactSha256": "f2fa593cf4efb45bb6bcc2843ab9a5eac794ae1e91801dbbaf10022f0033a94c",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "39c1671f217f388598441f9eb7a03923f3093e14db45bc827cfca3a6ec351803",
+  "restoredArtifactSha256": "0395f9ff024d969f0934da8953eb1a6c0102eccfb0383f2a81ebcd7bf9d1a22d",
   "allKilled": true
 }
