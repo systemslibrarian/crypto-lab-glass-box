@@ -220,6 +220,7 @@ body {
 }
 #app .act,
 #app .guide,
+#app #further-reading,
 #app #challenge {
   scroll-margin-top: calc(var(--topbar-h) + 0.75rem);
 }

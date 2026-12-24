@@ -378,6 +378,24 @@ the Appendix B cipher example appear in both editions.
 
 <!-- END GENERATED RELATED DEMOS -->
 
+### How the related labs connect to this one
+
+- **Power Trace** —
+  first-order DPA on a physical power measurement. Same distinguisher, different
+  channel: DCA is that attack with a software execution trace in place of a
+  current probe, which is the observation Bos et al. start from.
+- **Masked Core** —
+  second-order CPA against a masking countermeasure. The countermeasure line this
+  lab's Act 7 names as out of scope.
+- **Timing Oracle** —
+  a side channel that needs no access to the binary at all, for contrast with a
+  threat model that assumes total access.
+- **AES Modes** — AES
+  itself, if the cipher rather than the implementation is the unfamiliar part.
+- **Model Breach** —
+  what happens when a security model's assumptions drift from deployment. The
+  white-box model is the extreme case: the attacker owns everything.
+
 ---
 
 ## Build & Verify

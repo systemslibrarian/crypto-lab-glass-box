@@ -2482,6 +2482,15 @@ function normalizeChallengeHash(): void {
 normalizeChallengeHash();
 window.addEventListener('hashchange', normalizeChallengeHash);
 
+// The Further reading section's old address, kept for shared links.
+const landOnFurtherReading = (): void => {
+  if (location.hash !== '#lecture-reading') return;
+  history.replaceState(null, '', `${location.pathname}${location.search}#further-reading`);
+  document.getElementById('further-reading')?.scrollIntoView({ block: 'start' });
+};
+landOnFurtherReading();
+window.addEventListener('hashchange', landOnFurtherReading);
+
 keyInput.addEventListener('input', () => {
   // A key the reader typed is theirs, and does not travel in a share link.
   state.keyOrigin = 'typed';
