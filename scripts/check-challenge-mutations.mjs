@@ -26,6 +26,13 @@ const contractOwner = 'pins the 256-trace budget, fresh encodings and exact 16-b
 const evidenceOwner = 'checks exact equality and two withheld AES pairs independently';
 const recoveryOwner = 'accepts difference-of-means recovery and rejects a fixed control';
 const schemaOwner = 'enforces the info and trace budgets with strict call schemas';
+const fixtureOwner = 'reproduces the independent first-round fixture with the lab\'s own table functions';
+const disclosureOwner = 'info() discloses exactly the budget, the chosen bits and the S-box, never the key';
+const freshnessOwner = 'draws a fresh key and fresh encodings for every game';
+const tableBitOwner = 'each trace bit is the chosen output bit of that key byte\'s first-round Type II table';
+const typeOwner = 'accepts and refuses the same plaintexts and answers as the kit, in the same words';
+const infoOwner = 'allows one info() call with no argument and names a second call';
+const explanationOwner = 'explains every outcome in the words the kit prints';
 
 const mutations = [
   ['trace budget reduced', 'export const TRACE_BUDGET = 256;', 'export const TRACE_BUDGET = 255;', contractOwner],
@@ -94,9 +101,75 @@ const mutations = [
   ],
   [
     'short result accepted',
-    "readBytes(raw, 'recover(oracle) result', { exact: AES_KEY_BYTES })",
-    "readBytes(raw, 'recover(oracle) result', { min: 1, max: AES_KEY_BYTES })",
+    "'recover(oracle) result', { exact: AES_KEY_BYTES });",
+    "'recover(oracle) result', { min: 1, max: AES_KEY_BYTES });",
     contractOwner,
+  ],
+  [
+    'fixed key instead of a fresh one',
+    'const key = options.key?.slice() ?? systemRng().bytes(AES_KEY_BYTES);',
+    'const key = options.key?.slice() ?? new Uint8Array(AES_KEY_BYTES);',
+    freshnessOwner,
+  ],
+  [
+    'encodings from a fixed seed',
+    '      ? systemRng()\n      : seededRng(`${options.encodingSeed}:eligible:${attempt}`);',
+    '      ? seededRng(`fixed:${attempt}`)\n      : seededRng(`${options.encodingSeed}:eligible:${attempt}`);',
+    freshnessOwner,
+  ],
+  [
+    'info discloses the key',
+    '    sbox: SBOX.slice(),',
+    '    sbox: Uint8Array.from([...SBOX, ...key]),',
+    disclosureOwner,
+  ],
+  [
+    'info names the wrong S-box bits',
+    '    prediction_bits: plan.predictionBits.slice(),',
+    '    prediction_bits: plan.predictionBits.map((bit) => (bit + 1) & 7),',
+    disclosureOwner,
+  ],
+  [
+    'second info call allowed',
+    'export const INFO_CALLS = 1;',
+    'export const INFO_CALLS = 2;',
+    infoOwner,
+  ],
+  [
+    'info argument accepted',
+    "if (!noArgument(argument)) throw new TypeError('Call oracle.info() with no argument.');",
+    "if (false && !noArgument(argument)) throw new TypeError('Call oracle.info() with no argument.');",
+    infoOwner,
+  ],
+  [
+    'list refused as plaintext or answer',
+    '  if (!(value instanceof Uint8Array) && !Array.isArray(value)) {',
+    '  if (!(value instanceof Uint8Array)) {',
+    typeOwner,
+  ],
+  [
+    'trace reads a different table bit than the one chosen',
+    '    samples[byte] = column * 448 + row * 32 + bestOutputBit;',
+    '    samples[byte] = column * 448 + row * 32 + ((bestOutputBit + 1) & 31);',
+    tableBitOwner,
+  ],
+  [
+    'bits chosen for a wrong key byte',
+    '        const correct = scores[key[byte]!]!;',
+    '        const correct = scores[key[byte]! ^ 1]!;',
+    fixtureOwner,
+  ],
+  [
+    'traces used misreported',
+    'as the white-box program does. Traces used: ${tracesUsed} of ${TRACE_BUDGET}.',
+    'as the white-box program does. Traces used: ${Math.max(tracesUsed, TRACE_BUDGET)} of ${TRACE_BUDGET}.',
+    explanationOwner,
+  ],
+  [
+    'wrong-key explanation dropped',
+    'if (!result.exact) {',
+    'if (!result.exact && result.pairMatches !== 0) {',
+    explanationOwner,
   ],
 ];
 
@@ -140,7 +213,11 @@ const build = () => {
   requirePass('npm', ['run', 'build'], 'production build failed');
   return artifactHash();
 };
-const test = () => run('npx', ['vitest', 'run', testFile, '--testTimeout=20000']);
+// A mutant is judged by its owning test alone, so no other test can kill it by accident.
+const test = (owner) => run('npx', [
+  'vitest', 'run', testFile, '--testTimeout=20000',
+  ...(owner ? ['-t', owner.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')] : []),
+]);
 const restore = () => writeFileSync(join(temporary, sourceFile), original);
 const skipped = new Set([
   '.git', 'node_modules', 'dist', 'coverage', 'test-results', 'playwright-report',
@@ -184,7 +261,7 @@ try {
     if (mutantArtifactSha256 === evidence.baselineArtifactSha256) {
       throw new Error(`${name}: production artifact did not change`);
     }
-    const result = test();
+    const result = test(owner);
     const output = result.stdout + result.stderr;
     if (result.status === 0 || !output.includes(owner) || !/AssertionError|expected|Error:/.test(output)) {
       throw new Error(`${name}: named owner did not kill the mutant\n${output}`);

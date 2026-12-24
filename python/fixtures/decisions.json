@@ -1,0 +1,48 @@
+{
+  "about": "What the game accepts as a plaintext and as an answer, and its exact words. The page's unit tests and the kit's tests both read this file. Bytes are written {\"__bytes__\": hex}, as they travel between a program and the game.",
+  "values": [
+    {"name": "16 bytes", "value": {"__bytes__": "00000000000000000000000000000000"}, "trace": null, "answer": null},
+    {"name": "a list of 16 numbers", "value": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "trace": null, "answer": null},
+    {"name": "a list with a whole float", "value": [7.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "trace": null, "answer": null},
+    {"name": "the largest byte value", "value": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255], "trace": null, "answer": null},
+    {"name": "15 bytes", "value": {"__bytes__": "000000000000000000000000000000"}, "trace": "Wrong length: oracle.trace(plaintext) must be exactly 16 bytes (1 block), but you sent 15.", "answer": "Wrong length: recover(oracle) result must be exactly 16 bytes (1 block), but you sent 15."},
+    {"name": "17 bytes", "value": {"__bytes__": "0000000000000000000000000000000000"}, "trace": "Wrong length: oracle.trace(plaintext) must be exactly 16 bytes (1 block), but you sent 17.", "answer": "Wrong length: recover(oracle) result must be exactly 16 bytes (1 block), but you sent 17."},
+    {"name": "no bytes", "value": {"__bytes__": ""}, "trace": "Wrong length: oracle.trace(plaintext) must be exactly 16 bytes (1 block), but you sent 0.", "answer": "Wrong length: recover(oracle) result must be exactly 16 bytes (1 block), but you sent 0."},
+    {"name": "an empty list, as from a call with no argument", "value": [], "trace": "Wrong length: oracle.trace(plaintext) must be exactly 16 bytes (1 block), but you sent 0.", "answer": "Wrong length: recover(oracle) result must be exactly 16 bytes (1 block), but you sent 0."},
+    {"name": "a list of 17 numbers", "value": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "trace": "Wrong length: oracle.trace(plaintext) must be exactly 16 bytes (1 block), but you sent 17.", "answer": "Wrong length: recover(oracle) result must be exactly 16 bytes (1 block), but you sent 17."},
+    {"name": "a number above 255", "value": [0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "trace": "oracle.trace(plaintext): byte 3 is not a whole number from 0 to 255.", "answer": "recover(oracle) result: byte 3 is not a whole number from 0 to 255."},
+    {"name": "a negative number", "value": [-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "trace": "oracle.trace(plaintext): byte 0 is not a whole number from 0 to 255.", "answer": "recover(oracle) result: byte 0 is not a whole number from 0 to 255."},
+    {"name": "a fraction", "value": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5], "trace": "oracle.trace(plaintext): byte 15 is not a whole number from 0 to 255.", "answer": "recover(oracle) result: byte 15 is not a whole number from 0 to 255."},
+    {"name": "True in a list", "value": [true, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "trace": "oracle.trace(plaintext): byte 0 is not a whole number from 0 to 255.", "answer": "recover(oracle) result: byte 0 is not a whole number from 0 to 255."},
+    {"name": "text in a list", "value": [0, "0", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "trace": "oracle.trace(plaintext): byte 1 is not a whole number from 0 to 255.", "answer": "recover(oracle) result: byte 1 is not a whole number from 0 to 255."},
+    {"name": "bytes in a list", "value": [{"__bytes__": "00000000000000000000000000000000"}], "trace": "oracle.trace(plaintext): byte 0 is not a whole number from 0 to 255.", "answer": "recover(oracle) result: byte 0 is not a whole number from 0 to 255."},
+    {"name": "a bad item in a list that is also too short", "value": [0, 300], "trace": "oracle.trace(plaintext): byte 1 is not a whole number from 0 to 255.", "answer": "recover(oracle) result: byte 1 is not a whole number from 0 to 255."},
+    {"name": "None", "value": null, "trace": "oracle.trace(plaintext) needs 16 bytes, such as bytes([7]) * 16. It got nothing (None).", "answer": "recover(oracle) must return bytes: the 16 key bytes, such as bytes(key). It returned nothing (None)."},
+    {"name": "True", "value": true, "trace": "oracle.trace(plaintext) needs 16 bytes, such as bytes([7]) * 16. It got True or False.", "answer": "recover(oracle) must return bytes: the 16 key bytes, such as bytes(key). It returned True or False."},
+    {"name": "a whole number", "value": 0, "trace": "oracle.trace(plaintext) needs 16 bytes, such as bytes([7]) * 16. It got a number.", "answer": "recover(oracle) must return bytes: the 16 key bytes, such as bytes(key). It returned a number."},
+    {"name": "a float", "value": 1.5, "trace": "oracle.trace(plaintext) needs 16 bytes, such as bytes([7]) * 16. It got a number.", "answer": "recover(oracle) must return bytes: the 16 key bytes, such as bytes(key). It returned a number."},
+    {"name": "hex text", "value": "00000000000000000000000000000000", "trace": "oracle.trace(plaintext) needs 16 bytes, such as bytes([7]) * 16. It got text.", "answer": "recover(oracle) must return bytes: the 16 key bytes, such as bytes(key). It returned text."},
+    {"name": "empty text", "value": "", "trace": "oracle.trace(plaintext) needs 16 bytes, such as bytes([7]) * 16. It got text.", "answer": "recover(oracle) must return bytes: the 16 key bytes, such as bytes(key). It returned text."},
+    {"name": "a dict", "value": {"key": {"__bytes__": "00000000000000000000000000000000"}}, "trace": "oracle.trace(plaintext) needs 16 bytes, such as bytes([7]) * 16. It got a dict.", "answer": "recover(oracle) must return bytes: the 16 key bytes, such as bytes(key). It returned a dict."}
+  ],
+  "info_arguments": [
+    {"name": "no argument", "value": [], "info": null},
+    {"name": "None", "value": null, "info": null},
+    {"name": "0", "value": 0, "info": "Call oracle.info() with no argument."},
+    {"name": "False", "value": false, "info": "Call oracle.info() with no argument."},
+    {"name": "empty text", "value": "", "info": "Call oracle.info() with no argument."},
+    {"name": "a list with one item", "value": [null], "info": "Call oracle.info() with no argument."}
+  ],
+  "messages": {
+    "second_info": "Call oracle.info() at most once.",
+    "over_budget": "Over budget: this game allows 256 oracle calls, and your program made call number 257 (oracle.trace). The game ends as an error, never a win.",
+    "ended": "This game has ended. Start a fresh game."
+  },
+  "results": [
+    {"exact": true, "pairs": 2, "targets": true, "traces": 200, "won": true, "title": "AES-128 key recovered", "detail": "Your 16 bytes are the key of this game. They also encrypt two new random plaintexts as the white-box program does. Traces used: 200 of 256."},
+    {"exact": false, "pairs": 0, "targets": true, "traces": 3, "won": false, "title": "Key not recovered", "detail": "Your 16 bytes are not the key of this game. One wrong byte is enough to lose: byte i of your answer must be key byte i."},
+    {"exact": false, "pairs": 2, "targets": true, "traces": 3, "won": false, "title": "Key not recovered", "detail": "Your 16 bytes are not the key of this game. One wrong byte is enough to lose: byte i of your answer must be key byte i."},
+    {"exact": true, "pairs": 1, "targets": true, "traces": 3, "won": false, "title": "Key not recovered", "detail": "Your 16 bytes did not encrypt the two test plaintexts as the white-box program does."},
+    {"exact": true, "pairs": 2, "targets": false, "traces": 3, "won": false, "title": "Key not recovered", "detail": "This game had no leaking table bit for some key byte, so no answer could win it."}
+  ]
+}

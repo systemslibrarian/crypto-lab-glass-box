@@ -26,8 +26,9 @@ every value it puts in memory? Software that has to decrypt on hardware its owne
 controls — a streaming client, a payment app, a licence check — has to answer it
 somehow, because it ships the key inside the binary.
 
-The final **Challenge** turns the same mechanism into student-written Python:
-choose the 256 bounded traces and recover a freshly sampled AES-128 key yourself.
+The final **Challenge** turns the same attack into student-written Python:
+choose up to 256 plaintexts, collect one table bit per key byte for each, and
+recover a fresh AES-128 key yourself.
 
 Chow, Eisen, Johnson and van Oorschot answered it in 2002 (SAC 2002) with the
 construction everything since is built on: **do not store the key at all**. Rewrite
@@ -134,8 +135,9 @@ button for you, because causing the failure is the point.
    that varied before the recovered map is applied is constant after it.
 7. **What came after.** Lepoint et al. (SAC 2013) cutting BGE to 2^22, and
    Rivain–Wang (TCHES 2019) breaking encodings wider than 4 bits.
-8. **Challenge.** Write `recover(oracle) -> bytes` in Python, collect the
-   declared production-trace bits, and return the exact fresh AES-128 key.
+8. **Challenge.** Write `recover(oracle) -> bytes` in Python, collect one
+   first-round table bit per key byte for each plaintext you choose, and return
+   the exact fresh AES-128 key.
 
 ---
 
@@ -170,43 +172,63 @@ encodings from the tables without running the program once.
 
 ## Challenge: Write the DCA in Python
 
-The page now ends with a shared **Recover / Advanced** workspace. Its contract is
-`def recover(oracle) -> bytes`: return exactly sixteen AES-128 key bytes. Every
-trial samples a fresh key and fresh internal encodings, builds this repository's
-authoritative Chow-style table network, and selects one eligible first-round
-table-output trace bit for each byte. An encoding with no strict first-order
-winner for one of the declared targets is rejected during setup rather than
-being mislabeled as a successful target.
+The page ends with a shared **Recover / Advanced** panel. You write
+`def recover(oracle) -> bytes:` and return the 16 key bytes, key byte 0 first.
 
-`oracle.info()` is free and callable once. It declares the 256-trace budget, the
-sixteen retained sample indices, the selected S-box prediction bit for each key
-byte and the public AES S-box. `oracle.trace(plaintext)` accepts exactly sixteen
-chosen plaintext bytes, executes the production table evaluator, and returns two
-packed bytes containing those sixteen retained trace bits. Invalid calls consume
-their applicable allowance and fail closed.
+**The game.** Every game has a new random AES-128 key and new random internal
+encodings for this lab's Chow-style table program (Act 2's construction, with
+no external encodings), drawn with `crypto.getRandomValues`. In the first round,
+key byte i goes into one Type II table, which looks up S(p XOR k) and stores it
+through a random mixing bijection and random 4-bit encodings. For each key
+byte the game picks one output bit of that table, and one bit of the S-box
+output to predict, so that a difference of means can find the key byte. It
+uses the key to choose them, so the student is told where the leak is; a real
+attacker would have to test many samples of the trace. A network in which some
+key byte has no such bit is drawn again; that is about one network in three (79
+of 250 in an independent simulation).
 
-The worked solution sends `00…00` through `ff…ff`, so those 256 calls cover the
-complete byte domain in all sixteen positions. For each byte and key guess it
-splits the observed bits by the declared bit of `S(plaintext XOR guess)` and
-takes the absolute difference of the two means. The checker separately requires:
+**The oracle.** `oracle.info()` is free and may be called once. It returns the
+budget (256), `prediction_bits` (16 bytes: the S-box bit to predict for each key
+byte), the AES S-box, and the 16 kept sample indices of the 16,256-bit trace.
+`oracle.trace(plaintext)` takes exactly 16 bytes, runs the complete table
+program, and returns 2 bytes: bit i, `(trace[i // 8] >> (i % 8)) & 1`, is the
+chosen table bit for key byte i. At most 256 calls. A list of 16 whole numbers
+from 0 to 255 is accepted in place of bytes. Any other type or length, a second
+`info()`, an argument to `info()` or a 257th trace ends the batch as an error,
+which is never counted as a win or a loss.
 
-- exact equality with the fresh sixteen-byte key;
-- the candidate to reproduce two fresh, withheld AES plaintext/ciphertext pairs
-  from the authoritative table network; and
-- every declared target to retain its reviewed strict-winner margin.
+**How a game is won.** The returned bytes must equal the key exactly, and must
+also encrypt two new random plaintexts as the table program does. A guess wins
+with probability 2^-128.
 
-The workspace reports exact successes, traces used and a Wilson success interval
-over 10 trials by default, up to 20. A blind key has probability `2^-128`. The
-Python runtime and its roughly 13 MiB of local assets load only after **Run** is
-pressed; opening the page, reading the solution or downloading the kit does not
-fetch Pyodide.
+**Predicted results.** The worked solution sends the byte v in all 16 positions
+for v = 0 to 255, so every table sees every input byte once, and returns the
+guess with the largest absolute difference of means for each byte. Because the
+game chose bits on which the right guess scores highest, it wins every game.
+The control is the same program without the S-box in the prediction (a bit of
+p XOR g instead of S(p XOR g)): every guess then gets the same score, so it
+returns the first guess, 0, for every byte and wins only if the key is all
+zeros. Act 5 shows what does stop the attack: encodings applied outside the
+program, so that the attacker does not know the byte that enters the first
+table.
 
-The downloadable `glass-box-python-kit.zip` contains the starter, worked
-solution, runner, one pinned `cryptography` dependency, fixture and tests. Its README states the
-boundary explicitly: the browser Challenge is authoritative and takes bits from
-the full production table trace; the home oracle mirrors the contract and
-statistics with fresh eligible first-round channels instead of duplicating the
-2,032-table TypeScript generator.
+The panel reports successes and a Wilson success interval over 10 trials by
+default, up to 20. The Python runtime and its roughly 13 MiB of local assets
+load only after **Run** is pressed; opening the page, reading the solution or
+downloading the kit does not fetch Pyodide.
+
+**The kit.** `glass-box-python-kit.zip` (the `python/` folder) has the starter,
+the worked solution, `run_game.py`, `oracle.py`, fixtures and tests. The kit
+builds the same 16 first-round tables with the same kind of random encodings,
+chooses the bits the same way, and accepts and refuses the same inputs in the
+same words. The page reads the bits from a run of the complete 2,032-table
+program; the later rounds do not change them. `run_game.py` runs the student's
+program in a separate Python process that reaches the game only through `info()`
+and `trace()`. `fixtures/capture.json` is a fixed, non-secret table set whose
+bit choices and traces were computed by a separate script from the definition of
+the difference of means; the TypeScript tests (with the lab's own table
+functions) and the kit tests both reproduce it. AES in the kit comes from the
+pinned `cryptography` package.
 
 ---
 
@@ -294,7 +316,7 @@ npm test             # unit, Python-kit and Tier-A mutation gates
 npm run build        # typecheck, then production build
 npm run test:python  # isolated take-home kit environment
 npm run test:challenge # production-browser Python Challenge and reading checks
-npm run test:challenge-mutations # 15 Tier-A acceptance mutants
+npm run test:challenge-mutations # 26 Tier-A acceptance mutants
 npm run test:a11y    # WCAG 2.1 A/AA gate against the production build
 npm run test:claims  # rendered claims plus Challenge/reading browser gates
 npm run check        # all required build, unit, Python and browser gates
@@ -400,26 +422,31 @@ the Appendix B cipher example appear in both editions.
 
 ## Build & Verify
 
-**219 tests in the required unit, Python-kit, rendered-claim, Challenge and
-accessibility gates, plus 15 killed production-changing Challenge mutants.**
+**251 tests in the required unit, Python-kit, rendered-claim, Challenge and
+accessibility gates, plus 26 killed production-changing Challenge mutants.**
 
-- **143 unit tests** (Vitest, `src/**/*.test.ts`), including the authoritative
-  trace projection, exact recovery, independent checker predicates and exact
+- **157 unit tests** (Vitest, `src/**/*.test.ts`), including the authoritative
+  trace projection, the independent first-round fixture, exact recovery, the
+  control without the S-box, what `info()` discloses, fresh keys and encodings,
+  every accepted and refused input, independent checker predicates and exact
   seven-source reading data.
-- **6 Python-kit tests** (`python/tests/test_kit.py`) covering a FIPS AES known
-  answer, the recorded fixture, five fresh recoveries, schema/budget failures and
-  a fixed-key negative control.
+- **21 Python-kit tests** (`python/tests/test_kit.py`) covering a FIPS AES known
+  answer, the same two fixtures as the page's tests, five fresh recoveries, the
+  budget, the starter and three programs that must lose, programs that try to
+  reach the game from their separate process, the time limit, and `run_game.py`
+  as a command.
 - **58 claims tests** (Playwright, `e2e/claims.spec.ts` and `e2e/student-review.claims.spec.ts`) — checking that the page
   tells the truth, by comparing values the page itself printed and re-deriving its
   claims from what is on screen.
 - **3 accessibility tests** (Playwright + `@axe-core/playwright`,
   `e2e/a11y.spec.ts`) — the WCAG 2.1 A/AA gate, driven through thirty-odd states
   at 1280, 380 and 280 CSS pixels.
-- **9 Challenge/reading browser tests** (`e2e/challenge.spec.ts` and
+- **12 Challenge/reading browser tests** (`e2e/challenge.spec.ts` and
   `e2e/reading.spec.ts`) covering lazy runtime loading, 10/10 fresh recovery,
-  0/10 fixed control, failure recovery, exact source links and zero axe
-  violations at 1280, 380 and 280 CSS pixels.
-- **15/15 Tier-A mutations killed.** Each mutant changes the production bundle,
+  0/10 for a fixed key and for the control without the S-box, the card, refused
+  inputs, failure recovery, exact source links and zero axe violations at 1280,
+  380 and 280 CSS pixels.
+- **26/26 Tier-A mutations killed.** Each mutant changes the production bundle,
   is killed by its named contract, recovery, schema or independent-evidence
   assertion, and the runner verifies exact source and artifact restoration in
   `mutation-evidence-challenge.json`.

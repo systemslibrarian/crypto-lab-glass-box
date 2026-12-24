@@ -20,9 +20,10 @@ export const AES_KEY_BYTES = 16;
 export const FULL_TRACE_SAMPLES = 16_256;
 export const RETAINED_SAMPLES = AES_KEY_BYTES;
 export const VERIFICATION_PAIRS = 2;
+export const INFO_CALLS = 1;
 // With one observation of each byte value, every balanced S-box-bit partition
-// has 128 members.  Distances between two candidate scores are therefore
-// quantised; half of the smallest non-zero step is a stable strict-win floor.
+// has 128 members, so two candidate scores differ by a whole multiple of 2/128.
+// Any floor above 0 and below that step means: a strict winner.
 export const MIN_TARGET_MARGIN = 1 / 256;
 
 export interface DcaInfo {
@@ -160,6 +161,29 @@ export function selectedBit(trace: Uint8Array, byte: number): number {
   return (trace[byte >>> 3]! >>> (byte & 7)) & 1;
 }
 
+/** How a value that is not bytes is named to the student, in Python words (the kit uses the same words). */
+function describeWireKind(value: unknown): string {
+  if (value === null || value === undefined) return 'nothing (None)';
+  if (typeof value === 'boolean') return 'True or False';
+  if (typeof value === 'number') return 'a number';
+  if (typeof value === 'string') return 'text';
+  return 'a dict';
+}
+
+/**
+ * Sixteen bytes from the student's program: Python bytes, or a list of whole
+ * numbers from 0 to 255. Everything else is refused in Python words; the kit's
+ * read_bytes in python/oracle.py decides the same way.
+ */
+export function readSixteenBytes(value: unknown, where: 'trace' | 'result'): Uint8Array {
+  if (!(value instanceof Uint8Array) && !Array.isArray(value)) {
+    throw new TypeError(where === 'trace'
+      ? `oracle.trace(plaintext) needs 16 bytes, such as bytes([7]) * 16. It got ${describeWireKind(value)}.`
+      : `recover(oracle) must return bytes: the 16 key bytes, such as bytes(key). It returned ${describeWireKind(value)}.`);
+  }
+  return readBytes(value, where === 'trace' ? 'oracle.trace(plaintext)' : 'recover(oracle) result', { exact: AES_KEY_BYTES });
+}
+
 export function tracePlaintext(instance: DcaRecoveryInstance, plaintext: Uint8Array): Uint8Array {
   if (plaintext.length !== AES_KEY_BYTES) {
     throw new TypeError('oracle.trace(plaintext) needs exactly 16 plaintext bytes.');
@@ -272,6 +296,27 @@ export function evaluateDcaRecovery(
   return { exact, pairMatches, targetValid, won };
 }
 
+/** What the student reads after a game; the kit prints the same words. */
+export function explainDcaRecovery(
+  result: DcaRecoveryEvaluation,
+  tracesUsed: number,
+): { readonly title: string; readonly detail: string } {
+  if (result.won) {
+    return {
+      title: 'AES-128 key recovered',
+      detail: `Your 16 bytes are the key of this game. They also encrypt two new random plaintexts as the white-box program does. Traces used: ${tracesUsed} of ${TRACE_BUDGET}.`,
+    };
+  }
+  const title = 'Key not recovered';
+  if (!result.exact) {
+    return { title, detail: 'Your 16 bytes are not the key of this game. One wrong byte is enough to lose: byte i of your answer must be key byte i.' };
+  }
+  if (result.pairMatches !== VERIFICATION_PAIRS) {
+    return { title, detail: 'Your 16 bytes did not encrypt the two test plaintexts as the white-box program does.' };
+  }
+  return { title, detail: 'This game had no leaking table bit for some key byte, so no answer could win it.' };
+}
+
 export async function createGlassBoxRecoveryChallenge(
   options: { readonly key?: Uint8Array; readonly encodingSeed?: string; readonly verificationSeed?: string } = {},
 ): Promise<StudentGame<Uint8Array>> {
@@ -280,13 +325,15 @@ export async function createGlassBoxRecoveryChallenge(
   const verifyRng = options.verificationSeed === undefined ? systemRng() : seededRng(options.verificationSeed);
   return createBudgetedGame<Uint8Array>({
     budget: TRACE_BUDGET,
-    publicLimit: 1,
+    // One more than INFO_CALLS, so that a second info() call ends the game with this
+    // lab's own message ("at most once") rather than the shared one.
+    publicLimit: INFO_CALLS + 1,
     methods: {
       info: {
         counted: false,
         run(argument: unknown): WireValue {
           infoCalls += 1;
-          if (infoCalls > 1) throw new Error('Call oracle.info() at most once.');
+          if (infoCalls > INFO_CALLS) throw new Error('Call oracle.info() at most once.');
           if (!noArgument(argument)) throw new TypeError('Call oracle.info() with no argument.');
           return instance.info as unknown as WireValue;
         },
@@ -294,27 +341,20 @@ export async function createGlassBoxRecoveryChallenge(
       trace: {
         counted: true,
         run(argument: unknown): WireValue {
-          const plaintext = readBytes(argument, 'oracle.trace(plaintext)', { exact: AES_KEY_BYTES });
+          const plaintext = readSixteenBytes(argument, 'trace');
           return tracePlaintext(instance, plaintext);
         },
       },
     },
     parseResult(raw: unknown): Uint8Array {
-      return readBytes(raw, 'recover(oracle) result', { exact: AES_KEY_BYTES });
+      return readSixteenBytes(raw, 'result');
     },
     judge(answer: Uint8Array, log: readonly KitLogEntry[]): KitJudgement {
       const result = evaluateDcaRecovery(answer, instance, verifyRng);
       const tracesUsed = log.filter((entry) => entry.method === 'trace').length;
       return {
         won: result.won,
-        title: result.won ? 'AES-128 key recovered' : 'Recovery rejected',
-        detail: result.won
-          ? `The exact fresh key reproduced both withheld AES pairs after ${tracesUsed} authoritative table-output traces.`
-          : !result.exact
-            ? 'Return the exact 16-byte AES key recovered from the declared first-round leakage targets.'
-            : result.pairMatches !== VERIFICATION_PAIRS
-              ? 'The candidate did not reproduce both withheld AES plaintext/ciphertext pairs.'
-              : 'The fresh internal encodings did not retain the declared target margin.',
+        ...explainDcaRecovery(result, tracesUsed),
         record: {
           exact_key: result.exact,
           withheld_pairs_matching: result.pairMatches,

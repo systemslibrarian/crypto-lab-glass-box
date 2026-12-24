@@ -1124,16 +1124,23 @@ body {
   --student-text-muted: var(--text-muted);
   --student-ok: var(--ok);
   --student-ok-bg: color-mix(in srgb, var(--ok) 12%, var(--panel));
-  --student-ok-ink: var(--ok-ink);
+  /* --ok-ink and --alarm-ink are dark, for text ON the bright --ok and --alarm fills. The panel
+     puts its ink on the dark tints above and below (1.2:1), so it needs the light text (12:1). */
+  --student-ok-ink: var(--text);
   --student-warning: var(--warn);
   --student-warning-bg: color-mix(in srgb, var(--warn) 12%, var(--panel));
   --student-alarm: var(--alarm);
   --student-alarm-bg: color-mix(in srgb, var(--alarm) 12%, var(--panel));
-  --student-alarm-ink: var(--alarm-ink);
+  --student-alarm-ink: var(--text);
   --student-mono: var(--mono);
   --student-display: var(--sans);
   /* The loaded panel is filled, so its text needs room inside its edges. */
   padding: clamp(1rem, 3vw, 1.5rem);
+}
+/* Code fonts can draw ->, <= and == as one sign that a beginner cannot find on the keyboard. */
+#challenge,
+#challenge :is(#student-code, pre, code) {
+  font-variant-ligatures: none;
 }
 .student-workspace a {
   display: inline-flex;
