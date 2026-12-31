@@ -262,7 +262,7 @@ try {
       throw new Error(`${name}: production artifact did not change`);
     }
     const result = test(owner);
-    const output = result.stdout + result.stderr;
+    const output = (result.stdout + result.stderr).replace(/\x1b\[[0-9;]*m/g, '');
     if (result.status === 0 || !output.includes(owner) || !/AssertionError|expected|Error:/.test(output)) {
       throw new Error(`${name}: named owner did not kill the mutant\n${output}`);
     }
